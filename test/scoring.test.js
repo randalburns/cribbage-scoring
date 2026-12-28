@@ -43,14 +43,38 @@ test('pegs leapfrog: only one peg moves per score', () => {
   }
 })
 
-test('a set is first to six games, with skunks counting extra when chosen', () => {
-  const play = (n, skunksCount) => replaySet({ players: two, skunksCount, games: Array(n).fill(win(0)) })
-  assert.deepEqual(play(5, false).wins, [5, 0])
-  assert.equal(play(5, false).winner, null)
-  assert.equal(play(6, false).winner, 0)
-  // shutouts are double skunks, worth 3 each
-  assert.deepEqual(play(1, true).wins, [3, 0])
-  assert.equal(play(2, true).winner, 0)
+// Games ending 121-91, 121-80 and 121-0
+const plain = p => [...s(1 - p, 29, 29, 29, 4), ...win(p)]
+const skunk = p => [...s(1 - p, 29, 29, 22), ...win(p)]
+const double = p => win(p)
+const set = (...games) => replaySet({ players: two, games })
+const alternate = n => Array.from({ length: n }, (_, i) => plain(i % 2))
+
+test('six games win the set only with a lead of two', () => {
+  assert.equal(set(...Array(5).fill(plain(0))).winner, null)
+  assert.equal(set(...Array(6).fill(plain(0))).winner, 0)
+  assert.equal(set(...alternate(8), plain(0), plain(0)).winner, 0)   // 6-4
+  assert.equal(set(...alternate(10), plain(0)).winner, null)         // 6-5
+})
+
+test('a seventh game wins outright, from 6-5 or 6-6', () => {
+  const at65 = [...alternate(10), plain(0)]
+  assert.deepEqual(set(...at65, plain(0)).wins, [7, 5])
+  assert.equal(set(...at65, plain(0)).winner, 0)
+  assert.equal(set(...at65, plain(1)).winner, null)
+  assert.equal(set(...at65, plain(1), plain(1)).winner, 1)
+})
+
+test('a skunk counts as two games', () => {
+  assert.deepEqual(set(skunk(0)).wins, [2, 0])
+  assert.equal(set(skunk(0), skunk(0), skunk(0)).winner, 0)
+  assert.equal(set(...alternate(10), skunk(1)).winner, 1)            // 5-5 to 5-7
+})
+
+test('a double skunk ends the set, even from behind', () => {
+  const r = set(plain(0), plain(0), plain(0), double(1), plain(0))
+  assert.equal(r.winner, 1)
+  assert.equal(r.games.length, 4)
 })
 
 test('the board has 121 holes and no two overlap', () => {

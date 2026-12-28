@@ -19,9 +19,9 @@ Sets are saved on the device after every score. Removing the app from the home s
 
 - The first player to reach 121 wins the game. It ends immediately, and extra points are not counted.
 - The pad offers every score a cribbage hand can make, so 0, 19, 25, 26 and 27 are missing.
-- The first player to win 6 games wins the set. The third peg counts games won.
+- A set works like tennis: 6 games wins it with a lead of two, and a 7th game wins it outright. The third peg counts games won.
 - A loser on 90 or fewer is skunked, and on 60 or fewer is double skunked. With three players, both losers must be behind the line.
-- When you start a set, choose whether skunks count extra (a skunk is worth 2 games, a double skunk 3) or every win counts as one.
+- A skunk counts as two games. A double skunk wins the set on the spot, whatever the score.
 
 ## Development
 

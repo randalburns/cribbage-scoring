@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import PegDot from './PegDot'
-import { SET_LENGTH } from '../scoring'
 import { TRACKS } from '../tracks'
 
 export default function Setup({ onStart, onBack }) {
@@ -9,7 +8,6 @@ export default function Setup({ onStart, onBack }) {
   const [names, setNames] = useState(['', '', ''])
   // Track of each player; always holds all three, so choices never clash
   const [tracks, setTracks] = useState([0, 2, 1])
-  const [skunksCount, setSkunksCount] = useState(true)
 
   // Taking a track someone else has swaps the two
   function pickTrack(player, track) {
@@ -22,7 +20,6 @@ export default function Setup({ onStart, onBack }) {
     onStart({
       name: name.trim() || `Set ${new Date().toLocaleDateString()}`,
       players: names.slice(0, count).map((n, i) => ({ name: n.trim() || `Player ${i + 1}`, track: tracks[i] })),
-      skunksCount,
     })
   }
 
@@ -61,15 +58,10 @@ export default function Setup({ onStart, onBack }) {
           </div>
         ))}
 
-        <div>
-          <Choice label="Skunks" value={skunksCount} onPick={setSkunksCount}
-            options={[[true, 'Count extra'], [false, 'Count as one']]} />
-          <p className="field-hint">
-            First to {SET_LENGTH} games wins the set. {skunksCount
-              ? 'A skunk counts as 2 games, a double skunk as 3.'
-              : 'Every win counts as 1 game.'}
-          </p>
-        </div>
+        <p className="field-hint">
+          First to 6 games, winning by two; a 7th game wins outright. A skunk
+          counts as two games and a double skunk wins the set.
+        </p>
 
         <button type="submit" className="btn-primary btn-lg">Start</button>
       </form>

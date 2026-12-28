@@ -1,9 +1,9 @@
-// Cribbage: first to 121 wins the game, first to 6 games wins the set.
+// Cribbage: first to 121 wins the game; games are played in sets (see below).
 // A game is stored only as its list of scores, [{ player, points }]; totals,
 // peg positions and winners are always worked out from that list.
 
 export const TARGET = 121
-export const SET_LENGTH = 6
+export const SET_LENGTH = 6   // also the number of game holes on the board
 export const SKUNK_LINE = 90
 export const DOUBLE_SKUNK_LINE = 60
 
@@ -47,17 +47,32 @@ export function pegHoles(trail) {
     : [trail[front - 1], trail[front]]
 }
 
-export function replaySet({ games, players, skunksCount }) {
+// Games a win is worth: a skunk is two. A double skunk is pegged as two as
+// well, but it also ends the set on the spot.
+const worthOf = skunk => (skunk > 0 ? 2 : 1)
+
+// Like a tennis set: six games with a lead of two, or seven outright.
+function winsSet(wins, player) {
+  const next = Math.max(...wins.filter((_, i) => i !== player))
+  return wins[player] > SET_LENGTH || (wins[player] === SET_LENGTH && wins[player] - next >= 2)
+}
+
+// Works through a set's games up to the one that decides it; anything stored
+// after that is left out.
+export function replaySet({ games, players }) {
   const wins = Array(players.length).fill(0)
+  const results = []
   let winner = null
-  const results = games.map(scores => {
+
+  for (const scores of games) {
     const game = replayGame(scores, players.length)
-    const worth = game.winner === null ? 0 : 1 + (skunksCount ? game.skunk : 0)
-    if (game.winner !== null && winner === null) {
-      wins[game.winner] = Math.min(wins[game.winner] + worth, SET_LENGTH)
-      if (wins[game.winner] === SET_LENGTH) winner = game.winner
+    results.push(game)
+    if (game.winner === null) continue
+    wins[game.winner] += worthOf(game.skunk)
+    if (game.skunk === 2 || winsSet(wins, game.winner)) {
+      winner = game.winner
+      break
     }
-    return { ...game, worth }
-  })
+  }
   return { games: results, current: results[results.length - 1], wins, winner }
 }

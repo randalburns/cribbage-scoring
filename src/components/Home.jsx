@@ -24,7 +24,7 @@ export default function Home({ sets, onNew, onOpen, onDelete }) {
 
 function SetCard({ set, onOpen, onDelete }) {
   const [confirming, setConfirming] = useState(false)
-  const { wins, winner } = replaySet(set)
+  const { games, wins, winner } = replaySet(set)
   const date = new Date(set.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
 
   return (
@@ -36,7 +36,7 @@ function SetCard({ set, onOpen, onDelete }) {
             <span key={i} className="set-player"><PegDot track={p.track} />{p.name} {wins[i]}</span>
           ))}
         </span>
-        <span className="set-meta">Game {set.games.length} · {date}</span>
+        <span className="set-meta">{winner !== null ? `${set.players[winner].name} won` : `Game ${games.length}`} · {date}</span>
       </button>
       <div className="set-side">
         {confirming ? (

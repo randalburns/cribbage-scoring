@@ -2,9 +2,9 @@
 
 /* Plain light screens; the board supplies the colour */
 :root {
-  --walnut: #2b211a;
-  --walnut-dark: #17110d;
-  --brass: #c9a14a;
+  --navy: #14293b;
+  --navy-dark: #0b1a27;
+  --brass: #e6b45c;
   --red: #b8342c;
   --green: #2c7a4b;
   --blue: #285f9f;
@@ -52,8 +52,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outl
   padding: 13px 16px;
   border-radius: var(--radius);
 }
-.btn-primary { background: var(--walnut); color: #fff; }
-.btn-primary:active { background: var(--walnut-dark); }
+.btn-primary { background: var(--navy); color: #fff; }
+.btn-primary:active { background: var(--navy-dark); }
 .btn-secondary { background: var(--surface2); }
 .btn-secondary:active { background: var(--border); }
 .btn-secondary:disabled { opacity: 0.4; }

@@ -1,7 +1,7 @@
 /* ── Top bar ──────────────────────────────────── */
 .top-bar {
   flex-shrink: 0;
-  background: var(--walnut);
+  background: var(--navy);
   color: #fff;
   border-bottom: 2px solid var(--brass);
   padding-top: env(safe-area-inset-top);
@@ -13,7 +13,7 @@
   gap: 8px;
   padding: 6px 12px;
 }
-.btn-exit { justify-self: start; color: #ecd9a8; }
+.btn-exit { justify-self: start; color: #f3d08c; }
 .bar-title {
   max-width: 50vw;
   font-size: 17px;
@@ -101,7 +101,7 @@
   background: var(--surface);
 }
 .field-input:focus { outline: none; border-color: var(--blue); }
-.field-hint { font-size: 13px; color: var(--text2); margin-top: 8px; }
+.field-hint { font-size: 13px; color: var(--text2); line-height: 1.4; }
 .player-field { display: flex; gap: 4px; }
 .player-field .field-input { margin-right: 4px; }
 .track-pick {
@@ -129,7 +129,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.choice.chosen { background: var(--track, var(--walnut)); color: #fff; }
+.choice.chosen { background: var(--track, var(--navy)); color: #fff; }
 
 /* ── Game: fills the screen, the board takes what's left ── */
 .game { height: 100svh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
@@ -163,7 +163,7 @@
 .action-row button { padding: 12px 6px; }
 
 /* ── Sheets ───────────────────────────────────── */
-.sheet-overlay { position: fixed; inset: 0; background: rgba(23, 17, 13, 0.45); z-index: 30; animation: fadeIn 0.2s ease; }
+.sheet-overlay { position: fixed; inset: 0; background: rgba(11, 26, 39, 0.45); z-index: 30; animation: fadeIn 0.2s ease; }
 .sheet {
   position: fixed;
   bottom: 0;
@@ -196,7 +196,7 @@
   font-variant-numeric: tabular-nums;
 }
 .score-key:active { background: var(--border); }
-.score-key-on, .score-key-on:active { background: var(--walnut); color: #fff; }
+.score-key-on, .score-key-on:active { background: var(--navy); color: #fff; }
 
 .history-scroll { overflow-y: auto; min-height: 0; }
 .history-scroll .section-label:first-child { margin-top: 0; }

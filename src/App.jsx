@@ -5,7 +5,7 @@ import Game from './components/Game'
 import { loadSets, saveSets, loadOpenId, saveOpenId } from './storage'
 import './App.css'
 
-// A set: { id, name, players: [{ name, track }], skunksCount, updatedAt,
+// A set: { id, name, players: [{ name, track }], updatedAt,
 //          games: [[{ player, points }]] } - the last game is the current one.
 export default function App() {
   const [sets, setSets] = useState(loadSets)

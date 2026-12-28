@@ -3,10 +3,10 @@ import Board from './Board'
 import HistorySheet from './HistorySheet'
 import PegDot from './PegDot'
 import ScoreSheet from './ScoreSheet'
-import { SET_LENGTH, replaySet } from '../scoring'
+import { replaySet } from '../scoring'
 
 export default function Game({ set, onChange, onExit }) {
-  const { players, games } = set
+  const { players } = set
   // null, { type: 'add', player }, { type: 'history' } or { type: 'edit', idx }
   const [sheet, setSheet] = useState(null)
   const close = useCallback(() => setSheet(null), [])
@@ -14,6 +14,7 @@ export default function Game({ set, onChange, onExit }) {
 
   const result = useMemo(() => replaySet(set), [set])
   const { current, wins } = result
+  const games = set.games.slice(0, result.games.length)
   const scores = games[games.length - 1]
   const over = current.winner !== null
 
@@ -67,7 +68,7 @@ export default function Game({ set, onChange, onExit }) {
                 {current.totals[i]}
                 {last?.player === i && <span className="player-last">+{last.points}</span>}
               </span>
-              <span className="player-games">{wins[i]} of {SET_LENGTH} games</span>
+              <span className="player-games">{wins[i]} {wins[i] === 1 ? 'game' : 'games'}</span>
             </button>
           ))}
         </div>
@@ -98,11 +99,11 @@ export default function Game({ set, onChange, onExit }) {
 function Result({ set, result }) {
   const { current } = result
   const name = set.players[current.winner].name
-  const skunk = ['', 'skunk', 'double skunk'][current.skunk]
+  const skunk = ['', 'skunk, worth 2', 'double skunk'][current.skunk]
   return (
     <div className="result" role="status">
       <strong>{result.winner !== null ? `${name} wins the set!` : `${name} wins the game`}</strong>
-      {skunk && <span> · {skunk}{set.skunksCount && `, worth ${current.worth}`}</span>}
+      {skunk && <span> · {skunk}</span>}
     </div>
   )
 }

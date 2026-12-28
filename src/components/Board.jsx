@@ -88,7 +88,7 @@ export default function Board({ players, trails, wins }) {
       {players.map(({ track }, i) => (
         <g key={i}>
           {pegHoles(trails[i]).map((hole, k) => <Peg key={k} at={holeAt(hole, track)} track={track} />)}
-          {wins[i] > 0 && <Peg at={gameHole(wins[i] - 1, track)} track={track} />}
+          {wins[i] > 0 && <Peg at={gameHole(Math.min(wins[i], SET_LENGTH) - 1, track)} track={track} />}
         </g>
       ))}
     </svg>
