@@ -1,0 +1,108 @@
+import { useCallback, useMemo, useState } from 'react'
+import Board from './Board'
+import HistorySheet from './HistorySheet'
+import PegDot from './PegDot'
+import ScoreSheet from './ScoreSheet'
+import { SET_LENGTH, replaySet } from '../scoring'
+
+export default function Game({ set, onChange, onExit }) {
+  const { players, games } = set
+  // null, { type: 'add', player }, { type: 'history' } or { type: 'edit', idx }
+  const [sheet, setSheet] = useState(null)
+  const close = useCallback(() => setSheet(null), [])
+  const backToHistory = useCallback(() => setSheet({ type: 'history' }), [])
+
+  const result = useMemo(() => replaySet(set), [set])
+  const { current, wins } = result
+  const scores = games[games.length - 1]
+  const over = current.winner !== null
+
+  const setScores = next => onChange([...games.slice(0, -1), next])
+
+  function add(player, points) {
+    setScores([...scores, { player, points }])
+    close()
+  }
+
+  function edit(player, points) {
+    setScores(scores.map((s, i) => (i === sheet.idx ? { player, points } : s)))
+    close()
+  }
+
+  function remove() {
+    setScores(scores.filter((_, i) => i !== sheet.idx))
+    close()
+  }
+
+  // On an unstarted game, undo steps back to the end of the one before
+  const canUndo = scores.length > 0 || games.length > 1
+  const undo = () => (scores.length > 0 ? setScores(scores.slice(0, -1)) : onChange(games.slice(0, -1)))
+
+  const last = scores[scores.length - 1]
+
+  return (
+    <div className="game">
+      <header className="top-bar">
+        <div className="bar-row">
+          <button className="btn-ghost btn-exit" onClick={onExit}>← Exit</button>
+          <span className="bar-title">{set.name}</span>
+          <span className="bar-note">Game {games.length}</span>
+        </div>
+      </header>
+
+      <div className="board-area">
+        <Board players={players} trails={current.trails} wins={wins} />
+      </div>
+
+      <div className="controls">
+        {over && <Result set={set} result={result} />}
+
+        <div className="player-row">
+          {players.map((p, i) => (
+            <button key={i} type="button" className={`player-card track-${p.track}`} disabled={over}
+              aria-label={`${p.name}, ${current.totals[i]} points, add score`}
+              onClick={() => setSheet({ type: 'add', player: i })}>
+              <span className="player-name"><PegDot track={p.track} /><span className="clip">{p.name}</span></span>
+              <span className="player-score">
+                {current.totals[i]}
+                {last?.player === i && <span className="player-last">+{last.points}</span>}
+              </span>
+              <span className="player-games">{wins[i]} of {SET_LENGTH} games</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="action-row">
+          <button className="btn-secondary" disabled={!canUndo} onClick={undo}>Undo</button>
+          <button className="btn-secondary" onClick={backToHistory}>Scores</button>
+          {over && (result.winner === null
+            ? <button className="btn-primary" onClick={() => onChange([...games, []])}>Next Game</button>
+            : <button className="btn-primary" onClick={onExit}>Done</button>)}
+        </div>
+      </div>
+
+      {sheet?.type === 'add' && (
+        <ScoreSheet players={players} player={sheet.player} onSave={add} onCancel={close} />
+      )}
+      {sheet?.type === 'history' && (
+        <HistorySheet players={players} games={result.games} onPick={idx => setSheet({ type: 'edit', idx })} onClose={close} />
+      )}
+      {sheet?.type === 'edit' && (
+        <ScoreSheet players={players} player={scores[sheet.idx].player} entry={scores[sheet.idx]}
+          onSave={edit} onDelete={remove} onCancel={backToHistory} />
+      )}
+    </div>
+  )
+}
+
+function Result({ set, result }) {
+  const { current } = result
+  const name = set.players[current.winner].name
+  const skunk = ['', 'skunk', 'double skunk'][current.skunk]
+  return (
+    <div className="result" role="status">
+      <strong>{result.winner !== null ? `${name} wins the set!` : `${name} wins the game`}</strong>
+      {skunk && <span> · {skunk}{set.skunksCount && `, worth ${current.worth}`}</span>}
+    </div>
+  )
+}
