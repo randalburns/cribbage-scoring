@@ -1,18 +1,19 @@
 import { useState } from 'react'
 import PegDot from './PegDot'
-import { TRACKS } from '../tracks'
+import { TRACKS, defaultTracks, pegFor } from '../tracks'
 
 export default function Setup({ onStart, onBack }) {
   const [name, setName] = useState('')
   const [count, setCount] = useState(2)
   const [names, setNames] = useState(['', '', ''])
-  // Track of each player; always holds all three, so choices never clash
-  const [tracks, setTracks] = useState([0, 2, 1])
+  // null until someone picks a lane, so the defaults follow the player count
+  const [picked, setPicked] = useState(null)
+  const tracks = picked ?? defaultTracks(count)
 
   // Taking a track someone else has swaps the two
   function pickTrack(player, track) {
     const other = tracks.indexOf(track)
-    setTracks(tracks.map((t, i) => (i === player ? track : i === other ? tracks[player] : t)))
+    setPicked(tracks.map((t, i) => (i === player ? track : i === other ? tracks[player] : t)))
   }
 
   function handleStart(e) {
@@ -51,8 +52,8 @@ export default function Setup({ onStart, onBack }) {
               {TRACKS.map((t, track) => (
                 <button key={t.name} type="button" aria-pressed={tracks[i] === track}
                   className={`track-pick ${tracks[i] === track ? 'track-picked' : ''}`}
-                  aria-label={`${t.name} track, ${t.peg.toLowerCase()} pegs`}
-                  onClick={() => pickTrack(i, track)}><PegDot track={track} /></button>
+                  aria-label={`${t.name} lane, ${pegFor(track, count)} pegs`}
+                  onClick={() => pickTrack(i, track)}><PegDot track={track} peg={pegFor(track, count)} /></button>
               ))}
             </div>
           </div>

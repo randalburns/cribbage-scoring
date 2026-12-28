@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { LEGAL_SCORES, pegHoles, replayGame, replaySet } from '../src/scoring.js'
 import { HOLES, holeAt } from '../src/boardLayout.js'
+import { TRACKS, defaultTracks, pegFor } from '../src/tracks.js'
 
 const s = (player, ...points) => points.map(p => ({ player, points: p }))
 const win = player => s(player, 29, 29, 29, 29, 5)
@@ -75,6 +76,12 @@ test('a double skunk ends the set, even from behind', () => {
   const r = set(plain(0), plain(0), plain(0), double(1), plain(0))
   assert.equal(r.winner, 1)
   assert.equal(r.games.length, 4)
+})
+
+test('default lanes and pegs', () => {
+  const defaults = n => defaultTracks(n).slice(0, n).map(t => `${TRACKS[t].name} ${pegFor(t, n)}`)
+  assert.deepEqual(defaults(2), ['Red black', 'Blue gold'])
+  assert.deepEqual(defaults(3), ['Red black', 'Green gold', 'Blue silver'])
 })
 
 test('the board has 121 holes and no two overlap', () => {

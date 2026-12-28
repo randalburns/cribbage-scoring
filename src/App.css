@@ -39,9 +39,9 @@
   background: var(--track);
 }
 .peg-metal { width: 11px; height: 11px; border-radius: 50%; }
-.metal-0 { background: radial-gradient(circle at 35% 30%, #fff, #cdd2d6 45%, #7f878d); }
-.metal-1 { background: radial-gradient(circle at 35% 30%, #8a8a8a, #2c2c2c 35%, #050505); box-shadow: 0 0 0 1px #d8d8d8; }
-.metal-2 { background: radial-gradient(circle at 35% 30%, #fff6cf, #ecc04a 45%, #a87a12); }
+.metal-silver { background: radial-gradient(circle at 35% 30%, #fff, #cdd2d6 45%, #7f878d); }
+.metal-black { background: radial-gradient(circle at 35% 30%, #8a8a8a, #2c2c2c 35%, #050505); box-shadow: 0 0 0 1px #d8d8d8; }
+.metal-gold { background: radial-gradient(circle at 35% 30%, #fff6cf, #ecc04a 45%, #a87a12); }
 
 /* ── Home ─────────────────────────────────────── */
 .home-hero { text-align: center; padding: calc(28px + env(safe-area-inset-top)) 0 20px; }
@@ -143,17 +143,31 @@
 
 .player-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .player-card {
+  background: var(--surface);
+  border: 2px solid var(--track);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.player-main {
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 1px;
   text-align: left;
-  padding: 8px 12px;
-  background: var(--surface);
-  border: 2px solid var(--track);
-  border-radius: var(--radius);
+  padding: 7px 10px 6px;
 }
-.player-card:active { background: var(--surface2); }
-.player-card:disabled:active { background: var(--surface); }
+.player-main:active:enabled { background: var(--surface2); }
+.quick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 6px 6px; }
+.quick {
+  height: 44px;
+  border-radius: var(--radius-sm);
+  background: var(--track);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+}
+.quick:active:enabled { filter: brightness(0.82); }
+.quick:disabled { opacity: 0.35; }
 .player-name { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; max-width: 100%; }
 .player-score { font-size: 32px; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; }
 .player-last { font-size: 16px; font-weight: 700; color: var(--track); margin-left: 6px; }

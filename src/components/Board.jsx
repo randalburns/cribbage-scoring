@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import { HOLES, VIEW, SKUNK_MARKS, gameHole, holeAt, lanePath } from '../boardLayout'
 import { SET_LENGTH, pegHoles } from '../scoring'
-import { TRACKS } from '../tracks'
+import { TRACKS, pegFor } from '../tracks'
 
 const LANES = [0, 1, 2]
 
@@ -16,17 +16,17 @@ const Wood = memo(function Wood() {
           <stop offset="0.5" stopColor="#e2c593" />
           <stop offset="1" stopColor="#d9b981" />
         </linearGradient>
-        <radialGradient id="peg-0" cx="0.35" cy="0.3" r="0.8">
+        <radialGradient id="peg-silver" cx="0.35" cy="0.3" r="0.8">
           <stop offset="0" stopColor="#ffffff" />
           <stop offset="0.45" stopColor="#cdd2d6" />
           <stop offset="1" stopColor="#7f878d" />
         </radialGradient>
-        <radialGradient id="peg-1" cx="0.35" cy="0.3" r="0.8">
+        <radialGradient id="peg-black" cx="0.35" cy="0.3" r="0.8">
           <stop offset="0" stopColor="#8a8a8a" />
           <stop offset="0.35" stopColor="#2c2c2c" />
           <stop offset="1" stopColor="#050505" />
         </radialGradient>
-        <radialGradient id="peg-2" cx="0.35" cy="0.3" r="0.8">
+        <radialGradient id="peg-gold" cx="0.35" cy="0.3" r="0.8">
           <stop offset="0" stopColor="#fff6cf" />
           <stop offset="0.45" stopColor="#ecc04a" />
           <stop offset="1" stopColor="#a87a12" />
@@ -70,11 +70,11 @@ const Wood = memo(function Wood() {
   )
 })
 
-function Peg({ at, track }) {
+function Peg({ at, metal }) {
   return (
     <g className="peg" style={{ transform: `translate(${at.x}px, ${at.y}px)` }}>
       <circle cx="0.8" cy="1.4" r="6" fill="#000" opacity="0.35" />
-      <circle r="5.6" fill={`url(#peg-${track})`} stroke={track === 1 ? '#d8d8d8' : '#3a2c1c'} strokeWidth="0.9" />
+      <circle r="5.6" fill={`url(#peg-${metal})`} stroke={metal === 'black' ? '#d8d8d8' : '#3a2c1c'} strokeWidth="0.9" />
     </g>
   )
 }
@@ -87,8 +87,8 @@ export default function Board({ players, trails, wins }) {
       <Wood />
       {players.map(({ track }, i) => (
         <g key={i}>
-          {pegHoles(trails[i]).map((hole, k) => <Peg key={k} at={holeAt(hole, track)} track={track} />)}
-          {wins[i] > 0 && <Peg at={gameHole(Math.min(wins[i], SET_LENGTH) - 1, track)} track={track} />}
+          {pegHoles(trails[i]).map((hole, k) => <Peg key={k} at={holeAt(hole, track)} metal={pegFor(track, players.length)} />)}
+          {wins[i] > 0 && <Peg at={gameHole(Math.min(wins[i], SET_LENGTH) - 1, track)} metal={pegFor(track, players.length)} />}
         </g>
       ))}
     </svg>

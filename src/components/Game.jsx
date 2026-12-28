@@ -4,6 +4,10 @@ import HistorySheet from './HistorySheet'
 import PegDot from './PegDot'
 import ScoreSheet from './ScoreSheet'
 import { replaySet } from '../scoring'
+import { pegFor } from '../tracks'
+
+// Scores that come up all the time during play, one tap each
+const QUICK = [{ points: 1, text: 'Go' }, { points: 2, text: '2' }]
 
 export default function Game({ set, onChange, onExit }) {
   const { players } = set
@@ -60,16 +64,26 @@ export default function Game({ set, onChange, onExit }) {
 
         <div className="player-row">
           {players.map((p, i) => (
-            <button key={i} type="button" className={`player-card track-${p.track}`} disabled={over}
-              aria-label={`${p.name}, ${current.totals[i]} points, add score`}
-              onClick={() => setSheet({ type: 'add', player: i })}>
-              <span className="player-name"><PegDot track={p.track} /><span className="clip">{p.name}</span></span>
-              <span className="player-score">
-                {current.totals[i]}
-                {last?.player === i && <span className="player-last">+{last.points}</span>}
-              </span>
-              <span className="player-games">{wins[i]} {wins[i] === 1 ? 'game' : 'games'}</span>
-            </button>
+            <div key={i} className={`player-card track-${p.track}`}>
+              <button type="button" className="player-main" disabled={over}
+                aria-label={`${p.name}, ${current.totals[i]} points, add score`}
+                onClick={() => setSheet({ type: 'add', player: i })}>
+                <span className="player-name">
+                  <PegDot track={p.track} peg={pegFor(p.track, players.length)} /><span className="clip">{p.name}</span>
+                </span>
+                <span className="player-score">
+                  {current.totals[i]}
+                  {last?.player === i && <span className="player-last">+{last.points}</span>}
+                </span>
+                <span className="player-games">{wins[i]} {wins[i] === 1 ? 'game' : 'games'}</span>
+              </button>
+              <div className="quick-row">
+                {QUICK.map(q => (
+                  <button key={q.points} type="button" className="quick" disabled={over}
+                    aria-label={`${p.name} pegs ${q.points}`} onClick={() => add(i, q.points)}>{q.text}</button>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
 

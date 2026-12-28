@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import PegDot from './PegDot'
 import { LEGAL_SCORES } from '../scoring'
+import { pegFor } from '../tracks'
 
 // Adding: one tap on a number pegs it and closes the sheet.
 // Editing (when `entry` is given): change player or points, then save.
@@ -21,7 +22,7 @@ export default function ScoreSheet({ players, player, entry, onSave, onDelete, o
       <div className="sheet-overlay" onClick={onCancel} />
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title}>
         <div className="sheet-handle" />
-        <h2 className="sheet-title">{!entry && <PegDot track={players[who].track} />}{title}</h2>
+        <h2 className="sheet-title">{!entry && <PegDot track={players[who].track} peg={pegFor(players[who].track, players.length)} />}{title}</h2>
 
         {entry && (
           <div className="choice-row">
