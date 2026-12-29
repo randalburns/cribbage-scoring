@@ -1,14 +1,15 @@
 import { memo } from 'react'
-import { HOLES, LAP, VIEW, holeAt, lanePath } from '../boardLayout'
+import { HOLES, VIEW, holeAt, lanePath } from '../boardLayout'
 import { pegHoles } from '../scoring'
 import { TRACKS, pegFor } from '../tracks'
 
 const LANES = [0, 1, 2]
-// Both start holes, then once round the lane
-const TRACK_HOLES = Array.from({ length: LAP + 2 }, (_, i) => i - 1)
+// Both start holes, then every hole up to the finish
+const TRACK_HOLES = Array.from({ length: HOLES + 1 }, (_, i) => i - 1)
 
 // The wooden board itself never changes, only the pegs do
 const Wood = memo(function Wood() {
+  const finish = holeAt(HOLES, 0)
   return (
     <>
       <defs>
@@ -35,22 +36,17 @@ const Wood = memo(function Wood() {
       </defs>
       <rect x="1" y="1" width={VIEW.w - 2} height={VIEW.h - 2} rx="14" fill="url(#wood)" stroke="#b8935a" strokeWidth="2" />
 
-      {LANES.map(lane => {
-        const finish = holeAt(HOLES, lane)
-        return (
-          <g key={lane}>
-            <path d={lanePath(lane)} fill="none" stroke={TRACKS[lane].color} strokeWidth="15" />
-            <g fill="#241a12">
-              {TRACK_HOLES.map(n => {
-                const { x, y } = holeAt(n, lane)
-                return <circle key={n} cx={x} cy={y} r="3.4" />
-              })}
-            </g>
-            <circle cx={finish.x} cy={finish.y} r="10.5" fill="#e2c593" stroke="#241a12" strokeWidth="1.5" />
-            <circle cx={finish.x} cy={finish.y} r="3.8" fill="#241a12" />
-          </g>
-        )
-      })}
+      {LANES.map(lane => (
+        <path key={lane} d={lanePath(lane)} fill="none" stroke={TRACKS[lane].color} strokeWidth="15" strokeLinejoin="round" />
+      ))}
+      <g fill="#241a12">
+        {LANES.flatMap(lane => TRACK_HOLES.map(n => {
+          const { x, y } = holeAt(n, lane)
+          return <circle key={`${lane}-${n}`} cx={x} cy={y} r="3.4" />
+        }))}
+      </g>
+      <circle cx={finish.x} cy={finish.y} r="11.5" fill="#e2c593" stroke="#241a12" strokeWidth="1.5" />
+      <circle cx={finish.x} cy={finish.y} r="3.8" fill="#241a12" />
     </>
   )
 })

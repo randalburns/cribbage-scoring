@@ -35,16 +35,17 @@ export function saveOpenId(id) {
   } catch { /* not essential */ }
 }
 
-// Whether two-player sets are scored from both sides of the table
-const TWO_SCORERS_KEY = 'cribbage_two_scorers'
+// Two-player sets are scored by the players themselves, one on each side of
+// the table, unless one person has chosen to score for both
+const ONE_SCORER_KEY = 'cribbage_one_scorer'
 
-export function loadTwoScorers() {
-  try { return localStorage.getItem(TWO_SCORERS_KEY) === '1' } catch { return false }
+export function loadOneScorer() {
+  try { return localStorage.getItem(ONE_SCORER_KEY) === '1' } catch { return false }
 }
 
-export function saveTwoScorers(on) {
+export function saveOneScorer(on) {
   try {
-    if (on) localStorage.setItem(TWO_SCORERS_KEY, '1')
-    else localStorage.removeItem(TWO_SCORERS_KEY)
+    if (on) localStorage.setItem(ONE_SCORER_KEY, '1')
+    else localStorage.removeItem(ONE_SCORER_KEY)
   } catch { /* not essential */ }
 }

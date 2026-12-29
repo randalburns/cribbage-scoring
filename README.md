@@ -1,6 +1,6 @@
 # Cribbage
 
-A cribbage board for your phone: a three-lane up-and-back board with metal pegs, and a set of games to play for. Built for an iPhone home screen, and works without a connection.
+A cribbage board for your phone: a three-lane board that runs out and back twice, with metal pegs, and a set of games to play for. Built for an iPhone home screen, and works without a connection.
 
 **Play it:** https://randalburns.github.io/cribbage-scoring/
 
@@ -13,13 +13,13 @@ A cribbage board for your phone: a three-lane up-and-back board with metal pegs,
 3. The board is played with the phone on its side, like a board lying on the table. It looks the same whether or not the screen turns, so the rotation lock doesn't matter.
 4. To score, tap **Peg** on a player's edge, then the points. **Go** and **2** peg one or two points in a single tap. The back peg jumps over the front one, as on a real board.
 5. **Undo** takes back the last score. **Menu** has **Scores**, which lists the whole game (tap any score to correct or delete it), and **Exit**.
-6. In a two-player set, **Menu** also switches between one scorer and two. With one scorer both edges face the same way. With two, the far edge and its number pad are turned round to read the right way up from across the table. Three players always have one scorer.
+6. In a two-player set each player scores for themselves: the far edge, its number pad and its menu are turned round to read the right way up from across the table. If one person is scoring for both, **Menu → One scorer** turns both edges the same way. Three players always have one scorer.
 
 Sets are saved on the device after every score. Removing the app from the home screen, or clearing Safari's website data, deletes them.
 
 ## Rules it applies
 
-- Each lane is 30 holes out and 30 back. Twice round is 120, and the last point goes in the lane's ringed finish hole.
+- The track is four straights of 30 holes, out and back twice with no hole used twice, and the last point goes in the ringed finish hole. A player on the last straight is safe from a skunk, and one past the second turn is safe from a double.
 - The first player to reach 121 wins the game. It ends immediately, and extra points are not counted.
 - The pad offers every score a cribbage hand can make, so 0, 19, 25, 26 and 27 are missing.
 - A set works like tennis: 6 games wins it with a lead of two, and a 7th game wins it outright. Games won are counted beside each player's score.

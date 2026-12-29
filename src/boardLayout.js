@@ -1,54 +1,56 @@
-// Geometry of the up-and-back board, drawn lying on its side. Each lane is a
-// pair of rows: 30 holes out along one, 30 back along the other. Twice round
-// is 120, and the 121st is the lane's finish hole at the home end. Games won
-// are counted beside each player's score, not pegged.
-// Blue is the top lane, green the middle and red the bottom.
+// Geometry of the board, drawn lying on its side. One continuous three-lane
+// track of four straights of 30 holes: out along the top (1-30), back
+// (31-60), out again (61-90) and back along the bottom (91-120), then into
+// the finish hole. The lanes run side by side and sweep round each turn
+// together, so the lane on the outside of one turn is inside the next.
+// Lane 0 is red, 1 green, 2 blue; red is the top row and the bottom row.
+// Games won are counted beside each player's score, not pegged.
 
 export const HOLES = 121
-export const LAP = 60
-export const VIEW = { w: 720, h: 240 }
+export const STRAIGHT = 30
+export const VIEW = { w: 760, h: 250 }
 
-const PITCH = 20              // distance between holes
+const PITCH = 20              // distance between holes along a straight
 const GAP = 8                 // extra space after every fifth hole
-const X_START = 24            // the first of the two start holes
+const LANE = 18               // distance between lanes
+const TURN = 13               // radius of the inside lane's turn
+const X_START = 22            // the first of the two start holes
 const X_FIRST = X_START + 2 * PITCH + GAP
-const X_FINISH = X_START + PITCH
-const X_EDGE = 10             // where the painted stripes begin
-const TURN = 12               // corner radius of the far turn
-
-const ROW_SPACE = 38          // between a lane's two rows
-const LANE_SPACE = 43         // between one lane and the next
-const Y_TOP = 20
+const X_EDGE = 8              // where the painted stripes begin
+const Y_FIRST = 32            // the middle lane of the top straight
+const STRAIGHT_SPACE = 2 * (LANE + TURN)
 
 const column = c => X_FIRST + c * PITCH + Math.floor(c / 5) * GAP
-const X_TURN = column(LAP / 2 - 1) + 14
+// The straights run a little past their end holes before turning
+const X_LEFT = column(0) - 6
+const X_RIGHT = column(STRAIGHT - 1) + 6
+const FINISH = { x: X_LEFT - 28, y: Y_FIRST + 3 * STRAIGHT_SPACE }
 
-// The way out is the row nearer the edge of the board (the lower one for green)
-function rows(lane) {
-  const top = Y_TOP + (2 - lane) * (ROW_SPACE + LANE_SPACE)
-  return lane === 2 ? { out: top, back: top + ROW_SPACE } : { out: top + ROW_SPACE, back: top }
-}
+// Height of a lane on straight 0 to 3; the lanes swap sides at every turn
+const rowY = (straight, lane) =>
+  Y_FIRST + straight * STRAIGHT_SPACE + (straight % 2 === 0 ? 1 : -1) * (lane - 1) * LANE
 
-// Hole -1 and 0 are the start holes; 61 to 120 reuse the holes of 1 to 60
+// Holes -1 and 0 are the start holes, 121 the finish that all lanes share
 export function holeAt(n, lane) {
-  const { out, back } = rows(lane)
-  if (n <= 0) return { x: X_START + (n + 1) * PITCH, y: out }
-  if (n >= HOLES) return { x: X_FINISH, y: back }
-  const k = (n - 1) % LAP
-  return k < LAP / 2 ? { x: column(k), y: out } : { x: column(LAP - 1 - k), y: back }
+  if (n <= 0) return { x: X_START + (n + 1) * PITCH, y: rowY(0, lane) }
+  if (n >= HOLES) return FINISH
+  const straight = Math.floor((n - 1) / STRAIGHT), k = (n - 1) % STRAIGHT
+  return { x: column(straight % 2 === 0 ? k : STRAIGHT - 1 - k), y: rowY(straight, lane) }
 }
 
 // The painted stripe under a lane's holes
 export function lanePath(lane) {
-  const { out, back } = rows(lane)
-  const down = back > out ? 1 : -1
-  const arc = (x, y) => `A ${TURN} ${TURN} 0 0 ${down === 1 ? 1 : 0} ${x} ${y}`
+  const y = [0, 1, 2, 3].map(straight => rowY(straight, lane))
+  const turn = (from, to, x) => {
+    const r = (y[to] - y[from]) / 2
+    return `H ${x} A ${r} ${r} 0 0 ${x === X_RIGHT ? 1 : 0} ${x} ${y[to]}`
+  }
   return [
-    `M ${X_EDGE} ${out}`,
-    `H ${X_TURN - TURN}`,
-    arc(X_TURN, out + down * TURN),
-    `V ${back - down * TURN}`,
-    arc(X_TURN - TURN, back),
-    `H ${X_FINISH}`,
+    `M ${X_EDGE} ${y[0]}`,
+    turn(0, 1, X_RIGHT),
+    turn(1, 2, X_LEFT),
+    turn(2, 3, X_RIGHT),
+    `H ${X_LEFT + 2}`,
+    `L ${FINISH.x} ${FINISH.y}`,
   ].join(' ')
 }

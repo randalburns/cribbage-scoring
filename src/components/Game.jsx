@@ -4,7 +4,7 @@ import MenuSheet from './MenuSheet'
 import ScoreSheet from './ScoreSheet'
 import Table from './Table'
 import { replaySet } from '../scoring'
-import { loadTwoScorers, saveTwoScorers } from '../storage'
+import { loadOneScorer, saveOneScorer } from '../storage'
 
 export default function Game({ set, onChange, onExit }) {
   const { players } = set
@@ -14,13 +14,14 @@ export default function Game({ set, onChange, onExit }) {
   const close = useCallback(() => setSheet(null), [])
   const showScores = useCallback(() => setSheet(s => ({ type: 'history', far: s?.far })), [])
 
-  // One scorer reads both edges; with two, the far edge faces the player
-  // opposite. A board only has two sides, so three players get one scorer.
-  const [wantsTwo, setWantsTwo] = useState(loadTwoScorers)
-  const twoScorers = wantsTwo && players.length === 2
+  // Two players each score for themselves, so the far edge faces the player
+  // opposite, unless one of them chooses to score for both. A board only has
+  // two sides, so three players always get one scorer.
+  const [wantsOne, setWantsOne] = useState(loadOneScorer)
+  const twoScorers = !wantsOne && players.length === 2
   function toggleScorers() {
-    saveTwoScorers(!wantsTwo)
-    setWantsTwo(!wantsTwo)
+    saveOneScorer(!wantsOne)
+    setWantsOne(!wantsOne)
     close()
   }
 

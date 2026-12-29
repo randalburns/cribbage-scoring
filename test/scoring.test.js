@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { LEGAL_SCORES, pegHoles, replayGame, replaySet } from '../src/scoring.js'
-import { HOLES, LAP, VIEW, holeAt } from '../src/boardLayout.js'
+import { HOLES, VIEW, holeAt } from '../src/boardLayout.js'
 import { TRACKS, defaultTracks, pegFor } from '../src/tracks.js'
 
 const s = (player, ...points) => points.map(p => ({ player, points: p }))
@@ -84,29 +84,32 @@ test('default lanes and pegs', () => {
   assert.deepEqual(defaults(3), ['Red black', 'Green gold', 'Blue silver'])
 })
 
-test('the board: no two holes overlap and all are on the wood', () => {
-  const pts = []
-  for (let lane = 0; lane < 3; lane++) {
-    for (let n = -1; n <= LAP; n++) pts.push(holeAt(n, lane))
-    pts.push(holeAt(HOLES, lane))
-  }
+test('the board: 121 holes a lane, none overlapping, all on the wood', () => {
+  const pts = [holeAt(HOLES, 0)]
+  for (let lane = 0; lane < 3; lane++) for (let n = -1; n < HOLES; n++) pts.push(holeAt(n, lane))
   let min = Infinity
   pts.forEach((a, i) => pts.slice(i + 1).forEach(b => { min = Math.min(min, Math.hypot(a.x - b.x, a.y - b.y)) }))
-  assert.ok(min >= 20, `closest holes are ${min} apart`)
+  assert.ok(min >= 18, `closest holes are ${min} apart`)
   for (const p of pts) assert.ok(p.x > 12 && p.x < VIEW.w - 12 && p.y > 12 && p.y < VIEW.h - 12)
 })
 
-test('the board is up and back, twice round, then out', () => {
+test('the board runs out, back, out and back, then all lanes share the finish', () => {
   for (let lane = 0; lane < 3; lane++) {
-    assert.equal(holeAt(1, lane).y, holeAt(30, lane).y)
-    assert.equal(holeAt(31, lane).y, holeAt(60, lane).y)
-    assert.notEqual(holeAt(30, lane).y, holeAt(31, lane).y)
-    assert.equal(holeAt(30, lane).x, holeAt(31, lane).x)
-    assert.equal(holeAt(60, lane).x, holeAt(1, lane).x)
-    for (let n = 1; n <= LAP; n++) assert.deepEqual(holeAt(n + LAP, lane), holeAt(n, lane))
-    assert.equal(holeAt(121, lane).y, holeAt(120, lane).y)
-    assert.ok(holeAt(121, lane).x < holeAt(120, lane).x)
+    const y = n => holeAt(n, lane).y, x = n => holeAt(n, lane).x
+    // Four straights, each lower than the last
+    for (const first of [1, 31, 61, 91]) assert.equal(y(first), y(first + 29))
+    assert.ok(y(30) < y(31) && y(60) < y(61) && y(90) < y(91))
+    // Out, back, out, back
+    assert.ok(x(1) < x(30) && x(31) > x(60) && x(61) < x(90) && x(91) > x(120))
+    // Each turn joins the holes at one end of the board
+    assert.equal(x(30), x(31))
+    assert.equal(x(60), x(61))
+    assert.equal(x(90), x(91))
+    assert.equal(y(0), y(1))
+    assert.deepEqual(holeAt(121, lane), holeAt(121, 0))
   }
-  // Red is nearest the near edge, blue nearest the far one
-  assert.ok(holeAt(1, 0).y > holeAt(1, 1).y && holeAt(1, 1).y > holeAt(1, 2).y)
+  // The lanes turn together: red is outside the first turn, inside the second
+  const turn = (a, b, lane) => holeAt(b, lane).y - holeAt(a, lane).y
+  assert.ok(turn(30, 31, 0) > turn(30, 31, 1) && turn(30, 31, 1) > turn(30, 31, 2))
+  assert.ok(turn(60, 61, 0) < turn(60, 61, 1) && turn(60, 61, 1) < turn(60, 61, 2))
 })
