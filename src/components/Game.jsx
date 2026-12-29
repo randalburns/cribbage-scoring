@@ -1,29 +1,28 @@
-import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import HistorySheet from './HistorySheet'
+import MenuSheet from './MenuSheet'
 import ScoreSheet from './ScoreSheet'
 import Table from './Table'
-import Upright from './Upright'
 import { replaySet } from '../scoring'
-
-// Turning the phone on its side picks the two-scorer board. A phone laid flat
-// keeps whichever way its screen was last turned.
-const sideways = window.matchMedia('(orientation: landscape)')
-function watchSideways(onChange) {
-  sideways.addEventListener('change', onChange)
-  return () => sideways.removeEventListener('change', onChange)
-}
-const isSideways = () => sideways.matches
+import { loadTwoScorers, saveTwoScorers } from '../storage'
 
 export default function Game({ set, onChange, onExit }) {
   const { players } = set
-  // null, { type: 'add', player, far }, { type: 'history' } or { type: 'edit', idx }
+  // null or { type, far }, where type is 'add' (with player), 'menu',
+  // 'history' or 'edit' (with idx). A far sheet faces the far edge.
   const [sheet, setSheet] = useState(null)
   const close = useCallback(() => setSheet(null), [])
-  const backToHistory = useCallback(() => setSheet({ type: 'history' }), [])
+  const showScores = useCallback(() => setSheet(s => ({ type: 'history', far: s?.far })), [])
 
-  // One scorer with the phone upright, or two with it lying between them.
-  // A board on its side only has two sides, so three players stay upright.
-  const twoSided = useSyncExternalStore(watchSideways, isSideways) && players.length === 2
+  // One scorer reads both edges; with two, the far edge faces the player
+  // opposite. A board only has two sides, so three players get one scorer.
+  const [wantsTwo, setWantsTwo] = useState(loadTwoScorers)
+  const twoScorers = wantsTwo && players.length === 2
+  function toggleScorers() {
+    saveTwoScorers(!wantsTwo)
+    setWantsTwo(!wantsTwo)
+    close()
+  }
 
   const result = useMemo(() => replaySet(set), [set])
   const { current } = result
@@ -47,39 +46,44 @@ export default function Game({ set, onChange, onExit }) {
     close()
   }
 
-  const Layout = twoSided ? Table : Upright
-  // With two scorers, a sheet opened from the far side faces that side
-  const facing = content => (twoSided
-    ? <div className={`facing ${sheet.far ? 'facing-far' : ''}`}>{content}</div>
-    : content)
+  const far = Boolean(sheet?.far) && twoScorers
 
   return (
-    <div className={twoSided ? 'game table' : 'game'}>
-      <Layout
+    <div className="game">
+      <Table
         set={set}
         result={result}
-        gameNumber={games.length}
         last={scores[scores.length - 1]}
         over={current.winner !== null}
         // On an unstarted game, undo steps back to the end of the one before
         canUndo={scores.length > 0 || games.length > 1}
+        twoScorers={twoScorers}
         add={add}
         undo={() => (scores.length > 0 ? setScores(scores.slice(0, -1)) : onChange(games.slice(0, -1)))}
-        peg={(player, far = false) => setSheet({ type: 'add', player, far })}
-        showScores={backToHistory}
+        peg={(player, far) => setSheet({ type: 'add', player, far })}
+        showMenu={far => setSheet({ type: 'menu', far })}
         next={() => onChange([...games, []])}
         onExit={onExit}
       />
 
-      {sheet?.type === 'add' && facing(
-        <ScoreSheet players={players} player={sheet.player} compact={twoSided} onSave={add} onCancel={close} />
-      )}
-      {sheet?.type === 'history' && facing(
-        <HistorySheet players={players} games={result.games} onPick={idx => setSheet({ type: 'edit', idx })} onClose={close} />
-      )}
-      {sheet?.type === 'edit' && facing(
-        <ScoreSheet players={players} player={scores[sheet.idx].player} entry={scores[sheet.idx]} compact={twoSided}
-          onSave={edit} onDelete={remove} onCancel={backToHistory} />
+      {sheet && (
+        <div className={`facing ${far ? 'facing-far' : ''}`}>
+          {sheet.type === 'add' && (
+            <ScoreSheet players={players} player={sheet.player} onSave={add} onCancel={close} />
+          )}
+          {sheet.type === 'menu' && (
+            <MenuSheet set={set} gameNumber={games.length} twoScorers={twoScorers}
+              onScores={showScores} onToggle={players.length === 2 ? toggleScorers : null} onExit={onExit} onClose={close} />
+          )}
+          {sheet.type === 'history' && (
+            <HistorySheet players={players} games={result.games}
+              onPick={idx => setSheet({ type: 'edit', idx, far: sheet.far })} onClose={close} />
+          )}
+          {sheet.type === 'edit' && (
+            <ScoreSheet players={players} player={scores[sheet.idx].player} entry={scores[sheet.idx]}
+              onSave={edit} onDelete={remove} onCancel={showScores} />
+          )}
+        </div>
       )}
     </div>
   )

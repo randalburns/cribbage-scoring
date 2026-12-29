@@ -3,7 +3,7 @@
 // peg positions and winners are always worked out from that list.
 
 export const TARGET = 121
-export const SET_LENGTH = 6   // also the number of game holes on the board
+export const SET_LENGTH = 6
 export const SKUNK_LINE = 90
 export const DOUBLE_SKUNK_LINE = 60
 
