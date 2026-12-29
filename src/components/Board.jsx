@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { HOLES, VIEW, holeAt, lanePath } from '../boardLayout'
+import { HOLES, MARKS, VIEW, holeAt, lanePath } from '../boardLayout'
 import { pegHoles } from '../scoring'
 import { TRACKS, pegFor } from '../tracks'
 
@@ -45,6 +45,15 @@ const Wood = memo(function Wood() {
           return <circle key={`${lane}-${n}`} cx={x} cy={y} r="3.4" />
         }))}
       </g>
+      {MARKS.map(m => (
+        <g key={m.hole}>
+          {LANES.map(lane => {
+            const { x, y } = holeAt(m.hole, lane)
+            return <circle key={lane} cx={x} cy={y} r="5.4" fill="none" stroke="#fff" strokeWidth="1.3" />
+          })}
+          <text x={m.x} y={m.y + 3.6} textAnchor={m.anchor} className="board-text">{m.label}</text>
+        </g>
+      ))}
       <circle cx={finish.x} cy={finish.y} r="11.5" fill="#e2c593" stroke="#241a12" strokeWidth="1.5" />
       <circle cx={finish.x} cy={finish.y} r="3.8" fill="#241a12" />
     </>

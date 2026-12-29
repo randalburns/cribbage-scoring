@@ -89,27 +89,39 @@ test('the board: 121 holes a lane, none overlapping, all on the wood', () => {
   for (let lane = 0; lane < 3; lane++) for (let n = -1; n < HOLES; n++) pts.push(holeAt(n, lane))
   let min = Infinity
   pts.forEach((a, i) => pts.slice(i + 1).forEach(b => { min = Math.min(min, Math.hypot(a.x - b.x, a.y - b.y)) }))
-  assert.ok(min >= 18, `closest holes are ${min} apart`)
+  // Pegs are just under 15 across
+  assert.ok(min > 15.9, `closest holes are ${min} apart`)
   for (const p of pts) assert.ok(p.x > 12 && p.x < VIEW.w - 12 && p.y > 12 && p.y < VIEW.h - 12)
 })
 
-test('the board runs out, back, out and back, then all lanes share the finish', () => {
+test('the board runs out, back, out and back, with three holes on each turn', () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`)
   for (let lane = 0; lane < 3; lane++) {
     const y = n => holeAt(n, lane).y, x = n => holeAt(n, lane).x
-    // Four straights, each lower than the last
-    for (const first of [1, 31, 61, 91]) assert.equal(y(first), y(first + 29))
-    assert.ok(y(30) < y(31) && y(60) < y(61) && y(90) < y(91))
-    // Out, back, out, back
-    assert.ok(x(1) < x(30) && x(31) > x(60) && x(61) < x(90) && x(91) > x(120))
-    // Each turn joins the holes at one end of the board
-    assert.equal(x(30), x(31))
-    assert.equal(x(60), x(61))
-    assert.equal(x(90), x(91))
+    // Four straights, each lower than the last, running out, back, out, back
+    for (const [first, last] of [[1, 28], [32, 58], [62, 88], [92, 120]]) {
+      for (let n = first; n < last; n++) {
+        assert.equal(y(n + 1), y(first))
+        assert.ok(first % 60 < 32 ? x(n + 1) > x(n) : x(n + 1) < x(n))
+        assert.equal(Math.abs(x(n + 1) - x(n)), n % 5 === 0 ? 28 : 20)
+      }
+    }
     assert.equal(y(0), y(1))
+    // 30, 60 and 90 are at the very end of the board, a hole either side
+    for (const mid of [30, 60, 90]) {
+      near(x(mid - 1), x(mid + 1))
+      near(y(mid), (y(mid - 2) + y(mid + 2)) / 2)
+      near(y(mid), (y(mid - 1) + y(mid + 1)) / 2)
+      assert.equal(x(mid - 2), x(mid + 2))
+      assert.ok(y(mid - 2) < y(mid - 1) && y(mid + 1) < y(mid + 2))
+      const out = mid === 60 ? -1 : 1
+      assert.ok(out * x(mid) > out * x(mid - 1) && out * x(mid - 1) > out * x(mid - 2))
+    }
     assert.deepEqual(holeAt(121, lane), holeAt(121, 0))
+    assert.ok(x(121) < x(120))
   }
   // The lanes turn together: red is outside the first turn, inside the second
-  const turn = (a, b, lane) => holeAt(b, lane).y - holeAt(a, lane).y
-  assert.ok(turn(30, 31, 0) > turn(30, 31, 1) && turn(30, 31, 1) > turn(30, 31, 2))
-  assert.ok(turn(60, 61, 0) < turn(60, 61, 1) && turn(60, 61, 1) < turn(60, 61, 2))
+  assert.ok(holeAt(30, 0).x > holeAt(30, 1).x && holeAt(30, 1).x > holeAt(30, 2).x)
+  assert.ok(holeAt(60, 0).x > holeAt(60, 1).x && holeAt(60, 1).x > holeAt(60, 2).x)
+  assert.ok(holeAt(90, 0).x > holeAt(90, 1).x && holeAt(90, 1).x > holeAt(90, 2).x)
 })

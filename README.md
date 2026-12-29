@@ -19,7 +19,7 @@ Sets are saved on the device after every score. Removing the app from the home s
 
 ## Rules it applies
 
-- The track is four straights of 30 holes, out and back twice with no hole used twice, and the last point goes in the ringed finish hole. A player on the last straight is safe from a skunk, and one past the second turn is safe from a double.
+- The track runs out and back twice with no hole used twice, and the last point goes in the ringed finish hole. Each turn carries three holes, and the middle one is marked: **30**, **60** and **S** for the skunk line at 90.
 - The first player to reach 121 wins the game. It ends immediately, and extra points are not counted.
 - The pad offers every score a cribbage hand can make, so 0, 19, 25, 26 and 27 are missing.
 - A set works like tennis: 6 games wins it with a lead of two, and a 7th game wins it outright. Games won are counted beside each player's score.
