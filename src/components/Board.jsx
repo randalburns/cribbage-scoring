@@ -79,18 +79,21 @@ function Peg({ at, metal }) {
   )
 }
 
-export default function Board({ players, trails, wins }) {
+// `sideways` turns the board a quarter turn, start at the top left
+export default function Board({ players, trails, wins, sideways }) {
   const label = players.map((p, i) =>
     `${p.name} at ${Math.max(0, trails[i][trails[i].length - 1])}, ${wins[i]} games won`).join('; ')
   return (
-    <svg className="board-svg" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="img" aria-label={label}>
-      <Wood />
-      {players.map(({ track }, i) => (
-        <g key={i}>
-          {pegHoles(trails[i]).map((hole, k) => <Peg key={k} at={holeAt(hole, track)} metal={pegFor(track, players.length)} />)}
-          {wins[i] > 0 && <Peg at={gameHole(Math.min(wins[i], SET_LENGTH) - 1, track)} metal={pegFor(track, players.length)} />}
-        </g>
-      ))}
+    <svg className="board-svg" viewBox={sideways ? `0 0 ${VIEW.h} ${VIEW.w}` : `0 0 ${VIEW.w} ${VIEW.h}`} role="img" aria-label={label}>
+      <g transform={sideways ? `rotate(90) translate(0 ${-VIEW.h})` : undefined}>
+        <Wood />
+        {players.map(({ track }, i) => (
+          <g key={i}>
+            {pegHoles(trails[i]).map((hole, k) => <Peg key={k} at={holeAt(hole, track)} metal={pegFor(track, players.length)} />)}
+            {wins[i] > 0 && <Peg at={gameHole(Math.min(wins[i], SET_LENGTH) - 1, track)} metal={pegFor(track, players.length)} />}
+          </g>
+        ))}
+      </g>
     </svg>
   )
 }

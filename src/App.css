@@ -176,6 +176,60 @@
 .action-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .action-row button { padding: 12px 6px; }
 
+/* ── Two scorers: the phone on its side, filling the whole screen ── */
+.game.table {
+  --pad-l: env(safe-area-inset-left);
+  --pad-r: env(safe-area-inset-right);
+  --pad-b: env(safe-area-inset-bottom);
+  position: fixed;
+  inset: 0;
+  height: auto;
+  padding: 0 var(--pad-r) var(--pad-b) var(--pad-l);
+  background: var(--bg);
+}
+
+.strip { flex-shrink: 0; display: flex; align-items: stretch; gap: 8px; height: 60px; padding: 4px 8px; }
+.strip-far { transform: rotate(180deg); }
+.strip-player {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px 0 8px;
+  background: var(--surface);
+  border: 2px solid var(--track);
+  border-radius: var(--radius);
+}
+.strip-who { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; font-weight: 600; line-height: 1.25; overflow: hidden; }
+.strip-who .player-games { white-space: nowrap; font-weight: 400; }
+.strip-score { flex-shrink: 0; margin-right: 4px; font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.strip-score .player-last { font-size: 14px; margin-left: 4px; }
+.strip .quick { flex-shrink: 0; width: 72px; }
+.quick-peg { background: var(--surface2); color: var(--text); }
+.strip > button { flex-shrink: 0; padding: 0 14px; white-space: nowrap; }
+.strip .result { flex-shrink: 0; max-width: 150px; align-self: center; font-size: 14px; line-height: 1.25; }
+
+.table-mid { flex: 1; min-height: 0; display: flex; gap: 8px; padding: 0 8px; }
+.table .board-area { min-width: 0; padding: 0; }
+.table-end { flex-shrink: 0; width: 84px; display: flex; flex-direction: column; justify-content: center; gap: 8px; text-align: center; }
+.table-end button { padding: 12px 4px; font-size: 14px; white-space: nowrap; }
+.table-note { font-size: 14px; color: var(--text2); }
+
+/* Sheets open facing whoever asked for them, and are short and wide */
+.facing { position: absolute; inset: 0; z-index: 30; }
+.facing-far { transform: rotate(180deg); --pad-b: 0px; }
+.table .sheet {
+  width: calc(100% - var(--pad-l) - var(--pad-r));
+  max-width: 620px;
+  padding: 8px 14px calc(12px + var(--pad-b));
+}
+.table .sheet-tall { max-height: calc(100dvh - 10px); }
+.table .sheet-handle, .table .sheet-head { margin-bottom: 8px; }
+.table .sheet-head button { padding: 8px 18px; }
+.table .score-pad { grid-template-columns: repeat(9, 1fr); }
+.table .score-key { height: 44px; }
+
 /* ── Sheets ───────────────────────────────────── */
 .sheet-overlay { position: fixed; inset: 0; background: rgba(11, 26, 39, 0.45); z-index: 30; animation: fadeIn 0.2s ease; }
 .sheet {
@@ -196,6 +250,8 @@
 @keyframes slideUp { from { transform: translateX(-50%) translateY(100%); } }
 .sheet-handle { flex-shrink: 0; width: 36px; height: 4px; border-radius: 2px; background: var(--border); margin: 0 auto 12px; }
 .sheet-title { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; margin-bottom: 14px; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.sheet-head .sheet-title { margin-bottom: 0; }
 .sheet .choice-row { margin-bottom: 12px; }
 .sheet-actions { display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; margin-top: 12px; }
 .sheet-cancel { flex-shrink: 0; width: 100%; margin-top: 10px; }

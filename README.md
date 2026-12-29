@@ -12,6 +12,7 @@ A cribbage board for your phone: three-lane board, metal pegs, and a set of game
 2. Tap **New Set**, enter two or three players and pick a lane for each if you don't want the defaults. Two players get red with black pegs and blue with gold; three get red with black, green with gold and blue with silver.
 3. To score, tap a player, then tap the points. The **Go** and **2** buttons under each player peg one or two points in a single tap. The back peg jumps over the front one, as on a real board.
 4. **Undo** takes back the last score. **Scores** lists the whole game; tap any score to correct or delete it.
+5. For two scorers, turn the phone on its side and lay it on the table between you. In a two-player set the board turns sideways, each long edge gets that player's **Go**, **2**, **Peg** and **Undo** buttons, and the far edge reads the right way up from across the table. Turn the phone upright again for one scorer. The screen has to be free to turn, so switch off the rotation lock in Control Centre first.
 
 Sets are saved on the device after every score. Removing the app from the home screen, or clearing Safari's website data, deletes them.
 

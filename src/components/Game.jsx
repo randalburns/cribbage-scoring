@@ -1,26 +1,34 @@
-import { useCallback, useMemo, useState } from 'react'
-import Board from './Board'
+import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
 import HistorySheet from './HistorySheet'
-import PegDot from './PegDot'
 import ScoreSheet from './ScoreSheet'
+import Table from './Table'
+import Upright from './Upright'
 import { replaySet } from '../scoring'
-import { pegFor } from '../tracks'
 
-// Scores that come up all the time during play, one tap each
-const QUICK = [{ points: 1, text: 'Go' }, { points: 2, text: '2' }]
+// Turning the phone on its side picks the two-scorer board. A phone laid flat
+// keeps whichever way its screen was last turned.
+const sideways = window.matchMedia('(orientation: landscape)')
+function watchSideways(onChange) {
+  sideways.addEventListener('change', onChange)
+  return () => sideways.removeEventListener('change', onChange)
+}
+const isSideways = () => sideways.matches
 
 export default function Game({ set, onChange, onExit }) {
   const { players } = set
-  // null, { type: 'add', player }, { type: 'history' } or { type: 'edit', idx }
+  // null, { type: 'add', player, far }, { type: 'history' } or { type: 'edit', idx }
   const [sheet, setSheet] = useState(null)
   const close = useCallback(() => setSheet(null), [])
   const backToHistory = useCallback(() => setSheet({ type: 'history' }), [])
 
+  // One scorer with the phone upright, or two with it lying between them.
+  // A board on its side only has two sides, so three players stay upright.
+  const twoSided = useSyncExternalStore(watchSideways, isSideways) && players.length === 2
+
   const result = useMemo(() => replaySet(set), [set])
-  const { current, wins } = result
+  const { current } = result
   const games = set.games.slice(0, result.games.length)
   const scores = games[games.length - 1]
-  const over = current.winner !== null
 
   const setScores = next => onChange([...games.slice(0, -1), next])
 
@@ -39,85 +47,40 @@ export default function Game({ set, onChange, onExit }) {
     close()
   }
 
-  // On an unstarted game, undo steps back to the end of the one before
-  const canUndo = scores.length > 0 || games.length > 1
-  const undo = () => (scores.length > 0 ? setScores(scores.slice(0, -1)) : onChange(games.slice(0, -1)))
-
-  const last = scores[scores.length - 1]
+  const Layout = twoSided ? Table : Upright
+  // With two scorers, a sheet opened from the far side faces that side
+  const facing = content => (twoSided
+    ? <div className={`facing ${sheet.far ? 'facing-far' : ''}`}>{content}</div>
+    : content)
 
   return (
-    <div className="game">
-      <header className="top-bar">
-        <div className="bar-row">
-          <button className="btn-ghost btn-exit" onClick={onExit}>← Exit</button>
-          <span className="bar-title">{set.name}</span>
-          <span className="bar-note">Game {games.length}</span>
-        </div>
-      </header>
+    <div className={twoSided ? 'game table' : 'game'}>
+      <Layout
+        set={set}
+        result={result}
+        gameNumber={games.length}
+        last={scores[scores.length - 1]}
+        over={current.winner !== null}
+        // On an unstarted game, undo steps back to the end of the one before
+        canUndo={scores.length > 0 || games.length > 1}
+        add={add}
+        undo={() => (scores.length > 0 ? setScores(scores.slice(0, -1)) : onChange(games.slice(0, -1)))}
+        peg={(player, far = false) => setSheet({ type: 'add', player, far })}
+        showScores={backToHistory}
+        next={() => onChange([...games, []])}
+        onExit={onExit}
+      />
 
-      <div className="board-area">
-        <Board players={players} trails={current.trails} wins={wins} />
-      </div>
-
-      <div className="controls">
-        {over && <Result set={set} result={result} />}
-
-        <div className="player-row">
-          {players.map((p, i) => (
-            <div key={i} className={`player-card track-${p.track}`}>
-              <button type="button" className="player-main" disabled={over}
-                aria-label={`${p.name}, ${current.totals[i]} points, add score`}
-                onClick={() => setSheet({ type: 'add', player: i })}>
-                <span className="player-name">
-                  <PegDot track={p.track} peg={pegFor(p.track, players.length)} /><span className="clip">{p.name}</span>
-                </span>
-                <span className="player-score">
-                  {current.totals[i]}
-                  {last?.player === i && <span className="player-last">+{last.points}</span>}
-                </span>
-                <span className="player-games">{wins[i]} {wins[i] === 1 ? 'game' : 'games'}</span>
-              </button>
-              <div className="quick-row">
-                {QUICK.map(q => (
-                  <button key={q.points} type="button" className="quick" disabled={over}
-                    aria-label={`${p.name} pegs ${q.points}`} onClick={() => add(i, q.points)}>{q.text}</button>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="action-row">
-          <button className="btn-secondary" disabled={!canUndo} onClick={undo}>Undo</button>
-          <button className="btn-secondary" onClick={backToHistory}>Scores</button>
-          {over && (result.winner === null
-            ? <button className="btn-primary" onClick={() => onChange([...games, []])}>Next Game</button>
-            : <button className="btn-primary" onClick={onExit}>Done</button>)}
-        </div>
-      </div>
-
-      {sheet?.type === 'add' && (
-        <ScoreSheet players={players} player={sheet.player} onSave={add} onCancel={close} />
+      {sheet?.type === 'add' && facing(
+        <ScoreSheet players={players} player={sheet.player} compact={twoSided} onSave={add} onCancel={close} />
       )}
-      {sheet?.type === 'history' && (
+      {sheet?.type === 'history' && facing(
         <HistorySheet players={players} games={result.games} onPick={idx => setSheet({ type: 'edit', idx })} onClose={close} />
       )}
-      {sheet?.type === 'edit' && (
-        <ScoreSheet players={players} player={scores[sheet.idx].player} entry={scores[sheet.idx]}
+      {sheet?.type === 'edit' && facing(
+        <ScoreSheet players={players} player={scores[sheet.idx].player} entry={scores[sheet.idx]} compact={twoSided}
           onSave={edit} onDelete={remove} onCancel={backToHistory} />
       )}
-    </div>
-  )
-}
-
-function Result({ set, result }) {
-  const { current } = result
-  const name = set.players[current.winner].name
-  const skunk = ['', 'skunk, worth 2', 'double skunk'][current.skunk]
-  return (
-    <div className="result" role="status">
-      <strong>{result.winner !== null ? `${name} wins the set!` : `${name} wins the game`}</strong>
-      {skunk && <span> · {skunk}</span>}
     </div>
   )
 }
