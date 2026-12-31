@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import { HOLES, MARKS, VIEW, holeAt, lanePath } from '../boardLayout'
 import { pegHoles } from '../scoring'
-import { TRACKS, pegFor } from '../tracks'
+import { LANE_ORDER, TRACKS, pegFor } from '../tracks'
 
 const LANES = [0, 1, 2]
 // Both start holes, then every hole up to the finish
@@ -37,7 +37,7 @@ const Wood = memo(function Wood() {
       <rect x="1" y="1" width={VIEW.w - 2} height={VIEW.h - 2} rx="14" fill="url(#wood)" stroke="#b8935a" strokeWidth="2" />
 
       {LANES.map(lane => (
-        <path key={lane} d={lanePath(lane)} fill="none" stroke={TRACKS[lane].color} strokeWidth="15" strokeLinejoin="round" />
+        <path key={lane} d={lanePath(lane)} fill="none" stroke={TRACKS[LANE_ORDER[lane]].color} strokeWidth="15" strokeLinejoin="round" />
       ))}
       <g fill="#241a12">
         {LANES.flatMap(lane => TRACK_HOLES.map(n => {
@@ -77,7 +77,7 @@ export default function Board({ players, trails, wins }) {
       <Wood />
       {players.map(({ track }, i) => (
         <g key={i}>
-          {pegHoles(trails[i]).map((hole, k) => <Peg key={k} at={holeAt(hole, track)} metal={pegFor(track, players.length)} />)}
+          {pegHoles(trails[i]).map((hole, k) => <Peg key={k} at={holeAt(hole, TRACKS[track].lane)} metal={pegFor(track)} />)}
         </g>
       ))}
     </svg>

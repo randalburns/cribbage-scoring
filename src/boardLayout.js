@@ -4,7 +4,8 @@
 // 89-91, so 30, 60 and 90 sit at the very end of the board and are marked.
 // The lanes run side by side and sweep round each turn together, so the lane
 // on the outside of one turn is inside the next.
-// Lane 0 is red, 1 green, 2 blue; red is the top row and the bottom row.
+// Lane 0 is the top row and the bottom row, lane 1 the middle of the three;
+// tracks.js says which colour is painted on each.
 // Games won are counted beside each player's score, not pegged.
 
 export const HOLES = 121

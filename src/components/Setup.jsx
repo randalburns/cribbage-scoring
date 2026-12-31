@@ -1,19 +1,17 @@
 import { useState } from 'react'
 import PegDot from './PegDot'
-import { TRACKS, defaultTracks, pegFor } from '../tracks'
+import { DEFAULT_TRACKS, LANE_ORDER, TRACKS, pegFor } from '../tracks'
 
 export default function Setup({ onStart, onBack }) {
   const [name, setName] = useState('')
   const [count, setCount] = useState(2)
   const [names, setNames] = useState(['', '', ''])
-  // null until someone picks a lane, so the defaults follow the player count
-  const [picked, setPicked] = useState(null)
-  const tracks = picked ?? defaultTracks(count)
+  const [tracks, setTracks] = useState(DEFAULT_TRACKS)
 
   // Taking a track someone else has swaps the two
   function pickTrack(player, track) {
     const other = tracks.indexOf(track)
-    setPicked(tracks.map((t, i) => (i === player ? track : i === other ? tracks[player] : t)))
+    setTracks(tracks.map((t, i) => (i === player ? track : i === other ? tracks[player] : t)))
   }
 
   function handleStart(e) {
@@ -49,11 +47,11 @@ export default function Setup({ onStart, onBack }) {
               <input className="field-input" id={`player-${i}`} value={names[i]} maxLength={20}
                 onChange={e => setNames(names.map((n, j) => (j === i ? e.target.value : n)))}
                 placeholder="Name" autoCapitalize="words" autoComplete="off" />
-              {TRACKS.map((t, track) => (
-                <button key={t.name} type="button" aria-pressed={tracks[i] === track}
+              {LANE_ORDER.map(track => (
+                <button key={track} type="button" aria-pressed={tracks[i] === track}
                   className={`track-pick ${tracks[i] === track ? 'track-picked' : ''}`}
-                  aria-label={`${t.name} lane, ${pegFor(track, count)} pegs`}
-                  onClick={() => pickTrack(i, track)}><PegDot track={track} peg={pegFor(track, count)} /></button>
+                  aria-label={`${TRACKS[track].name} lane, ${pegFor(track)} pegs`}
+                  onClick={() => pickTrack(i, track)}><PegDot track={track} peg={pegFor(track)} /></button>
               ))}
             </div>
           </div>

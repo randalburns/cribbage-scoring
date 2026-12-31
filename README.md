@@ -9,7 +9,7 @@ A cribbage board for your phone: a three-lane board that runs out and back twice
 ## Using it
 
 1. Open the link in Safari on your iPhone, tap Share, then **Add to Home Screen**.
-2. Tap **New Set**, enter two or three players and pick a lane for each if you don't want the defaults. Two players get red with black pegs and blue with gold; three get red with black, green with gold and blue with silver.
+2. Tap **New Set**, enter two or three players and pick a lane for each if you don't want the defaults. Red is the lane along the top and bottom edges and has black pegs, blue is the middle lane with silver, and green has gold. Two players get red and green, either side of blue; a third gets blue.
 3. The board is played with the phone on its side, like a board lying on the table. It looks the same whether or not the screen turns, so the rotation lock doesn't matter.
 4. To score, tap **Peg** on a player's edge, then the points. **Go** and **2** peg one or two points in a single tap. The back peg jumps over the front one, as on a real board.
 5. **Undo** takes back the last score. **Menu** has **Scores**, which lists the whole game (tap any score to correct or delete it), and **Exit**.

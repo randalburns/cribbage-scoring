@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { LEGAL_SCORES, pegHoles, replayGame, replaySet } from '../src/scoring.js'
 import { HOLES, VIEW, holeAt } from '../src/boardLayout.js'
-import { TRACKS, defaultTracks, pegFor } from '../src/tracks.js'
+import { DEFAULT_TRACKS, LANE_ORDER, TRACKS, pegFor } from '../src/tracks.js'
 
 const s = (player, ...points) => points.map(p => ({ player, points: p }))
 const win = player => s(player, 29, 29, 29, 29, 5)
@@ -78,10 +78,13 @@ test('a double skunk ends the set, even from behind', () => {
   assert.equal(r.games.length, 4)
 })
 
-test('default lanes and pegs', () => {
-  const defaults = n => defaultTracks(n).slice(0, n).map(t => `${TRACKS[t].name} ${pegFor(t, n)}`)
-  assert.deepEqual(defaults(2), ['Red black', 'Blue gold'])
-  assert.deepEqual(defaults(3), ['Red black', 'Green gold', 'Blue silver'])
+test('lanes, pegs and defaults', () => {
+  const named = tracks => tracks.map(t => `${TRACKS[t].name} ${pegFor(t)}`)
+  // Across the board, with blue in the middle
+  assert.deepEqual(named(LANE_ORDER), ['Red black', 'Blue silver', 'Green gold'])
+  assert.deepEqual(LANE_ORDER.map(t => TRACKS[t].lane), [0, 1, 2])
+  // Two players get the lanes either side of blue; a third gets blue
+  assert.deepEqual(named(DEFAULT_TRACKS), ['Red black', 'Green gold', 'Blue silver'])
 })
 
 test('the board: 121 holes a lane, none overlapping, all on the wood', () => {
@@ -120,7 +123,7 @@ test('the board runs out, back, out and back, with three holes on each turn', ()
     assert.deepEqual(holeAt(121, lane), holeAt(121, 0))
     assert.ok(x(121) < x(120))
   }
-  // The lanes turn together: red is outside the first turn, inside the second
+  // The lanes turn together: lane 0 is outside the first turn, inside the second
   assert.ok(holeAt(30, 0).x > holeAt(30, 1).x && holeAt(30, 1).x > holeAt(30, 2).x)
   assert.ok(holeAt(60, 0).x > holeAt(60, 1).x && holeAt(60, 1).x > holeAt(60, 2).x)
   assert.ok(holeAt(90, 0).x > holeAt(90, 1).x && holeAt(90, 1).x > holeAt(90, 2).x)

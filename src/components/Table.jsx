@@ -15,7 +15,7 @@ export default function Table({ set, result, last, over, canUndo, twoScorers, ad
     const p = players[i]
     return (
       <div key={i} className={`strip-player track-${p.track}`}>
-        <PegDot track={p.track} peg={pegFor(p.track, players.length)} />
+        <PegDot track={p.track} peg={pegFor(p.track)} />
         <span className="strip-who">
           <span className="clip">{p.name}</span>
           <span className="player-games">{wins[i]} {wins[i] === 1 ? 'game' : 'games'}</span>

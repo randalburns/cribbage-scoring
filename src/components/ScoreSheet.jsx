@@ -23,7 +23,7 @@ export default function ScoreSheet({ players, player, entry, onSave, onDelete, o
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title}>
         <div className="sheet-handle" />
         <div className="sheet-head">
-          <h2 className="sheet-title">{!entry && <PegDot track={players[who].track} peg={pegFor(players[who].track, players.length)} />}{title}</h2>
+          <h2 className="sheet-title">{!entry && <PegDot track={players[who].track} peg={pegFor(players[who].track)} />}{title}</h2>
           <button type="button" className="btn-secondary" onClick={onCancel}>Cancel</button>
         </div>
 

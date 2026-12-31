@@ -6,7 +6,7 @@ const SKUNK = ['', ' · skunk', ' · double skunk']
 // This game's scores, newest first, and the results of the games before it
 export default function HistorySheet({ players, games, onPick, onClose }) {
   const entries = games[games.length - 1].entries
-  const dot = i => <PegDot track={players[i].track} peg={pegFor(players[i].track, players.length)} />
+  const dot = i => <PegDot track={players[i].track} peg={pegFor(players[i].track)} />
   const finished = games.map((g, i) => ({ ...g, num: i + 1 })).filter(g => g.winner !== null)
 
   return (

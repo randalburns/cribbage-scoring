@@ -34,7 +34,7 @@ function SetCard({ set, onOpen, onDelete }) {
         <span className="set-name clip">{set.name}</span>
         <span className="set-players">
           {set.players.map((p, i) => (
-            <span key={i} className="set-player"><PegDot track={p.track} peg={pegFor(p.track, set.players.length)} />{p.name} {wins[i]}</span>
+            <span key={i} className="set-player"><PegDot track={p.track} peg={pegFor(p.track)} />{p.name} {wins[i]}</span>
           ))}
         </span>
         <span className="set-meta">{winner !== null ? `${set.players[winner].name} won` : `Game ${games.length}`} · {date}</span>
